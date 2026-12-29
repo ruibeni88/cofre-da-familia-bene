@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>COFRE DA FAMÍLIA BENE</title>
+<style>
+:root{--navy:#102a43;--blue:#176b87;--teal:#2a9d8f;--bg:#f3f6f9;--ink:#172b4d;--muted:#62748a;--line:#e2e8f0;--white:#fff;--gold:#f4b942}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+.top{background:var(--navy);color:white;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.4px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,var(--gold),#f08c36);display:grid;place-items:center;color:var(--navy);font-size:22px}
+.top small{color:#c7d7e5}.wrap{max-width:1100px;margin:28px auto;padding:0 18px}
+.hero{background:linear-gradient(120deg,#102a43,#176b87);color:white;border-radius:22px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 12px 30px #102a4320}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,36px)}.hero p{margin:0;color:#d7e6ef;max-width:600px;line-height:1.5}.badge{border:1px solid #ffffff55;border-radius:999px;padding:9px 13px;white-space:nowrap;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 18px #102a4308}.label{font-size:13px;color:var(--muted);margin-bottom:8px}.value{font-size:27px;font-weight:800}.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.action{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;text-align:left;color:var(--ink)}.action strong{display:block;margin:8px 0 4px}.action span{font-size:13px;color:var(--muted)}.ico{font-size:23px}
+.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:18px}.section-title{font-weight:800;margin:0 0 14px}.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}.row:last-child{border-bottom:0}.pill{font-size:12px;border-radius:999px;padding:5px 9px;background:#fff4d6;color:#805b00}.muted{color:var(--muted);font-size:13px}
+.loginbox{max-width:430px;margin:45px auto;background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 30px #102a4310}.loginbox h2{margin:0 0 7px}.loginbox p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #ccd6e0;border-radius:11px;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #176b8718}.primary{background:var(--teal);color:white;width:100%;margin-top:18px}.secondary{background:#eaf2f6;color:var(--navy)}.linkbtn{background:none;color:var(--blue);padding:8px 0}.notice{background:#fff8e6;border:1px solid #f1d58c;border-radius:12px;padding:12px 14px;font-size:12px;color:#72520a;line-height:1.45;margin-top:16px}.hidden{display:none}.footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.actions{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.badge{white-space:normal}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.top{padding:14px}.wrap{margin:18px auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">7</div><div>COFRE DA FAMÍLIA BENE<br><small>Gestão conjunta de contribuições</small></div></div>
+  <button class="secondary" id="logout" onclick="showLogin()" style="display:none">Sair</button>
+</header>
+
+<main class="wrap">
+  <section id="loginView" class="loginbox">
+    <h2>Bem-vindo ao COFRE DA FAMÍLIA BENE</h2>
+    <p>Entre na sua conta para consultar a carteira, acompanhar movimentos e participar nas decisões do grupo.</p>
+    <form id="loginForm">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" placeholder="O seu e-mail" required>
+      <label for="password">Palavra-passe</label>
+      <div style="position:relative;">
+  <input id="password" type="password"
+    autocomplete="current-password"
+    placeholder="A sua palavra-passe"
+    required
+    style="padding-right:45px;">
+
+  <button type="button"
+    onclick="togglePassword('password', this)"
+    style="position:absolute; right:10px; top:50%; transform:translateY(-50%); border:none; background:none; cursor:pointer;">
+    👁️
+  </button>
+</div>
+<button class="primary" type="submit">Entrar</button>
+    </form>
+<div style="margin-top:20px;text-align:center;">
+  <button type="button" onclick="showRegister()">
+    Aceitar convite / Criar conta
+  </button>
+</div>
+
+<form id="registerForm" class="hidden">
+
+  <h2>Criar conta — COFRE DA FAMÍLIA BENE</h2>
+
+  <label>Código do convite</label>
+  <input id="inviteToken" required>
+
+  <label>Nome completo</label>
+  <input id="registerName" required>
+
+  <label>E-mail</label>
+  <input id="registerEmail" type="email" required>
+
+  <label>Nome de utilizador</label>
+  <input id="registerUsername" required>
+
+  <label>Palavra-passe</label>
+  <input id="registerPassword" type="password" required>
+
+  <label>Confirmar palavra-passe</label>
+  <input id="confirmPassword" type="password" required>
+
+  <button class="primary" type="submit">Criar conta</button>
+<button type="button" onclick="showLogin()">
+  Voltar ao login
+</button>
+</form>
+    <div id="loginMessage" class="notice" role="status">Configure primeiro o Project URL e a Publishable key no ficheiro config.js. Esta etapa liga apenas a autenticação; os dados financeiros continuam bloqueados até configurarmos as políticas de segurança.</div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="hero">
+      <div><h1>Olá, <span id="displayName">Participante</span>!</h1><p>Acompanhe a sua carteira e as decisões do COFRE DA FAMÍLIA BENE num só lugar.</p><p id="signedInEmail" class="muted" style="color:#d7e6ef"></p></div>
+      <div class="badge">● Grupo com 7 participantes</div>
+
+<button type="button"
+onclick="openInvitations()"
+style="padding:12px 18px;margin-top:12px;border:0;
+border-radius:8px;background:#168447;color:white;
+cursor:pointer;">
+    + Convidar participantes
+</button>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="label">Saldo disponível</div><div class="value">0,00 MT</div><div class="sub">Saldo demonstrativo — ainda não ligado à base de dados</div></div>
+      <div class="card"><div class="label">Pedidos pendentes</div><div class="value">0</div><div class="sub">Pedidos que aguardam decisão</div></div>
+      <div class="card"><div class="label">Participantes</div><div class="value">1 / 7</div><div class="sub">Registos de demonstração</div></div>
+    </div>
+    <div class="actions">
+  <button class="action" onclick="openDeposit()">
+  <span class="ico">＋</span>
+  <strong>Depositar</strong>
+  <span>Registar uma contribuição</span>
+</button>
+
+  <button class="action" onclick="alert('Os levantamentos só serão activados depois de implementarmos as seis aprovações e o controlo de saldo.')">
+    <span class="ico">↗</span>
+    <strong>Solicitar levantamento</strong>
+    <span>Enviar um pedido ao grupo</span>
+  </button>
+
+  <button class="action" onclick="alert('O histórico será carregado da base de dados na próxima etapa.')">
+    <span class="ico">▤</span>
+    <strong>Histórico</strong>
+    <span>Consultar movimentos da carteira</span>
+  </button>
+
+<button class="action" onclick="openPaymentMethods()">
+    <span class="ico">▣</span>
+    <strong>Minhas carteiras</strong>
+    <span>Gerir métodos de pagamento</span>
+  </button>
+
+  <button type="button" onclick="openRegulation()" 
+  style="padding:15px;margin:10px;border-radius:10px;cursor:pointer;">
+    <strong>Regulamento e Aprovações</strong>
+    <span>Consultar regras e aprovar alterações</span>
+  </button>
+</div>
+
+<div class="card" style="margin-top:18px;">
+  <h3 class="section-title">Comunicações de falecimento</h3>
+  <p class="muted">Consulte as comunicações registadas no seu grupo.</p>
+  <div id="deathReportsList" class="muted">A carregar comunicações...</div>
+  <button type="button" class="secondary" onclick="loadDeathReports()" style="margin-top:12px;">
+    Actualizar comunicações
+  </button>
+</div>
+
+<div class="lower">
+  <div class="card">
+    <h3 class="section-title">Movimentos recentes</h3>
+    <div class="muted">Ainda não existem movimentos para apresentar.</div>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title">Aprovações</h3>
+    <div class="row">
+      <span>Pedidos à sua espera</span>
+      <span class="pill">0 pendentes</span>
+    </div>
+    <div class="muted">Os pedidos de levantamento exigirão aprovação dos outros seis participantes.</div>
+  </div>
+</div>
+</section>
+</main>
+<div class="footer">COFRE DA FAMÍLIA BENE · Protótipo de interface · Não movimenta dinheiro real</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const loginView = document.getElementById('loginView');
+const dashboard = document.getElementById('dashboard');
+const loginMessage = document.getElementById('loginMessage');
+let supabaseClient = null;
+function showMessage(message, isError = false) {
+  loginMessage.textContent = message;
+  loginMessage.style.background = isError ? '#fff0f0' : '#fff8e6';
+  loginMessage.style.borderColor = isError ? '#e7aaaa' : '#f1d58c';
+  loginMessage.style.color = isError ? '#8a2020' : '#72520a';
+}
+function showDashboard(user) {
+  const display = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Participante';
+  document.getElementById('displayName').textContent = display;
+  document.getElementById('signedInEmail').textContent = user.email || '';
+  loginView.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  document.getElementById('logout').style.display = 'inline-block';
+}
+function initSupabase() {
+  const cfg = window.COFRE_SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || cfg.url.includes('COLOQUE_AQUI') || !cfg.publishableKey || cfg.publishableKey.includes('COLOQUE_AQUI')) {
+    showMessage('Falta configurar o ficheiro config.js com o Project URL e a Publishable key. Não use uma Secret key.', true);
+    return false;
+  }
+  if (!window.supabase?.createClient) {
+    showMessage('Não foi possível carregar a biblioteca de autenticação. Verifique a ligação à internet e actualize a página.', true);
+    return false;
+  }
+  supabaseClient = window.supabase.createClient(cfg.url, cfg.publishableKey);
+  return true;
+}
+async function loadDeathReports() {
+  if (!supabaseClient && !initSupabase()) return;
+
+  const list = document.getElementById('deathReportsList');
+  if (list) list.textContent = 'A consultar comunicações...';
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      'list-death-reports',
+      { body: {} }
+    );
+
+    if (error) throw error;
+
+    const reports = Array.isArray(data?.reports) ? data.reports : [];
+    console.log('Comunicações de falecimento:', reports);
+
+    if (!list) return reports;
+
+    list.replaceChildren();
+
+    if (reports.length === 0) {
+      list.textContent = 'Não existem comunicações de falecimento registadas neste grupo.';
+      return reports;
+    }
+
+    reports.forEach(report => {
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:14px;margin:10px 0;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;';
+
+      const title = document.createElement('strong');
+      title.textContent = 'Comunicação de falecimento';
+
+      const details = document.createElement('p');
+      details.style.cssText = 'margin:8px 0;color:#62748a;font-size:13px;';
+      details.textContent =
+        'Estado: ' + (report.status || 'por confirmar') +
+        ' · Votos: ' + (report.votes_cast ?? 0) +
+        '/' + (report.total_electors ?? 0);
+
+      item.append(title, details);
+
+      if (report.defense_status === 'pending') {
+        const deadline = document.createElement('p');
+        deadline.style.cssText = 'margin:6px 0;font-size:13px;';
+        deadline.textContent = 'Prazo para contestação: ' +
+          (report.deadline ? new Date(report.deadline).toLocaleString('pt-MZ') : 'em curso');
+        item.appendChild(deadline);
+      }
+
+      list.appendChild(item);
+    });
+
+    return reports;
+
+  } catch (error) {
+    console.error('Erro ao consultar comunicações:', error);
+    if (list) list.textContent = 'Não foi possível carregar as comunicações. Tente actualizar.';
+    else alert('Não foi possível consultar as comunicações de falecimento.');
+  }
+}
+async function openInvitations() {
+  if (!supabaseClient && !initSupabase()) return;
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('A sessão expirou. Entre novamente.');
+    return;
+  }
+
+  const whatsapp = prompt('Introduz o WhatsApp do participante:');
+  if (!whatsapp) return;
+
+  const whatsappWindow = window.open('about:blank', '_blank');
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      'create-invitation',
+      { body: { whatsapp: whatsapp.trim() } }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.success || !data.token) {
+      throw new Error(data?.error || 'Não foi possível criar o convite.');
+    }
+
+    const numero = data.whatsapp.replace(/\D/g, '');
+
+    const mensagem =
+      'Olá! Estás convidado para o COFRE DA FAMÍLIA BENE — LEGADO FAMILIAR.\n\n' +
+      'Código do convite: ' + data.token + '\n\n' +
+      'Plataforma: https://ruibeni88.github.io/cofre-dos-7/\n\n' +
+      'Clica em "Aceitar convite / Criar conta" para te registares.\n' +
+      'Este convite é válido por 48 horas.';
+
+    const link = 'https://wa.me/' + numero +
+      '?text=' + encodeURIComponent(mensagem);
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = link;
+    } else {
+      prompt('Link para enviar o convite:', link);
+    }
+
+    alert('Convite criado com sucesso!');
+
+  } catch (error) {
+    if (whatsappWindow) whatsappWindow.close();
+    console.error(error);
+    alert(error.message || 'Não foi possível criar o convite.');
+  }
+}
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!supabaseClient && !initSupabase()) return;
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'A entrar…';
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    showDashboard(data.user);
+    loadDeathReports();
+  } catch (error) {
+    showMessage(error.message || 'Não foi possível iniciar sessão. Confirme o e-mail e a palavra-passe.', true);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Entrar';
+  }
+});
+document.getElementById('logout').addEventListener('click', async () => {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  showLogin();
+});
+initSupabase();
+async function openPaymentMethods() {
+  if (!supabaseClient && !initSupabase()) return;
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('A sessão expirou. Entre novamente.');
+    return;
+  }
+
+  const userId = authData.user.id;
+
+  let modal = document.getElementById('paymentMethodsModal');
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'paymentMethodsModal';
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.75);
+      z-index:9999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:15px;
+    `;
+
+    modal.innerHTML = `
+      <div style="background:white;color:#222;padding:24px;
+      border-radius:14px;width:100%;max-width:480px;
+      max-height:90vh;overflow:auto;">
+
+        <h2>Minhas carteiras</h2>
+        <p>Gerir os teus métodos de pagamento.</p>
+
+        <form id="paymentMethodForm">
+          <label>Método de pagamento</label>
+          <select id="pmType" required style="width:100%;padding:10px;margin:8px 0">
+            <option value="">Escolher método</option>
+            <option>M-Pesa</option>
+            <option>e-Mola</option>
+            <option>Transferência bancária</option>
+            <option>PayPal</option>
+            <option>Cartão bancário</option>
+            <option>Transferência internacional</option>
+            <option>Outra carteira digital</option>
+          </select>
+
+          <label>Nome do titular</label>
+          <input id="pmName" required maxlength="100"
+          style="width:100%;padding:10px;margin:8px 0">
+
+          <label>Número ou referência da conta</label>
+          <input id="pmReference" required maxlength="150"
+          style="width:100%;padding:10px;margin:8px 0">
+
+          <label>Moeda</label>
+          <select id="pmCurrency" style="width:100%;padding:10px;margin:8px 0">
+            <option>MZN</option>
+            <option>USD</option>
+            <option>EUR</option>
+            <option>ZAR</option>
+            <option>RUB</option>
+            <option>GBP</option>
+            <option>CNY</option>
+            <option>JPY</option>
+            <option>CAD</option>
+            <option>AUD</option>
+            <option>CHF</option>
+            <option>INR</option>
+            <option>AED</option>
+            <option>BRL</option>
+            <option>SEK</option>
+          </select>
+
+          <button type="submit"
+          style="width:100%;padding:12px;margin-top:12px">
+            Guardar método
+          </button>
+        </form>
+
+        <hr>
+        <h3>Métodos guardados</h3>
+        <div id="pmList">A carregar...</div>
+
+        <button id="pmClose"
+        style="width:100%;padding:12px;margin-top:15px">
+          Fechar
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector('#pmClose').onclick = () => modal.remove();
+
+    modal.querySelector('#paymentMethodForm').onsubmit =
+      async function(e) {
+        e.preventDefault();
+
+        const method = {
+          user_id: userId,
+          method_type: document.getElementById('pmType').value,
+          account_name: document.getElementById('pmName').value.trim(),
+          account_reference: document.getElementById('pmReference').value.trim(),
+          currency: document.getElementById('pmCurrency').value
+        };
+
+        const { error } = await supabaseClient
+          .from('payment_methods')
+          .insert(method);
+
+        if (error) {
+  if (error.code === '23505') {
+    alert('Este método já está guardado. Não precisas de o adicionar novamente. Usa Editar para alterar os dados.');
+  } else {
+    alert('Erro ao guardar: ' + error.message);
+  }
+  return;
+}
+
+        alert('Método guardado com sucesso!');
+        this.reset();
+        loadPaymentMethods();
+      };
+  }
+
+  modal.style.display = 'flex';
+
+  async function loadPaymentMethods() {
+    const list = modal.querySelector('#pmList');
+    list.textContent = 'A carregar...';
+
+    const { data, error } = await supabaseClient
+      .from('payment_methods')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      list.textContent = 'Erro: ' + error.message;
+      return;
+    }
+
+    if (!data.length) {
+      list.textContent = 'Ainda não tens métodos guardados.';
+      return;
+    }
+
+    list.replaceChildren();
+
+    data.forEach(item => {
+  const card = document.createElement('div');
+  card.style.cssText = 'padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0';
+
+  const details = document.createElement('div');
+  details.textContent = `${item.method_type} — ${item.account_name} — ${item.account_reference} (${item.currency})`;
+
+  const edit = document.createElement('button');
+  edit.textContent = 'Editar';
+
+  edit.onclick = async () => {
+    const newName = prompt('Nome do titular:', item.account_name);
+    if (newName === null) return;
+
+    const newReference = prompt('Referência da conta:', item.account_reference);
+    if (newReference === null) return;
+
+    if (!newName.trim() || !newReference.trim()) {
+      alert('Preenche todos os campos.');
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('payment_methods')
+      .update({
+        account_name: newName.trim(),
+        account_reference: newReference.trim()
+      })
+      .eq('id', item.id)
+      .eq('user_id', userId);
+
+    if (error) {
+      alert('Erro ao editar: ' + error.message);
+      return;
+    }
+
+    alert('Método actualizado com sucesso!');
+    loadPaymentMethods();
+  };
+
+  const remove = document.createElement('button');
+  remove.textContent = 'Remover';
+
+  remove.onclick = async () => {
+    if (!confirm('Queres remover este método?')) return;
+
+    const { error } = await supabaseClient
+      .from('payment_methods')
+      .delete()
+      .eq('id', item.id)
+      .eq('user_id', userId);
+
+    if (error) {
+      alert('Erro ao remover: ' + error.message);
+      return;
+    }
+
+    loadPaymentMethods();
+  };
+
+  const buttons = document.createElement('div');
+  buttons.style.display = 'flex';
+  buttons.style.gap = '10px';
+  buttons.style.marginTop = '8px';
+
+  buttons.append(edit, remove);
+  card.append(details, buttons);
+  list.appendChild(card);
+});
+  }
+
+  loadPaymentMethods();
+}
+async function openRegulation() {
+  if (!supabaseClient && !initSupabase()) return;
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('A sessão expirou. Entre novamente.');
+    return;
+  }
+
+  const userId = authData.user.id;
+
+  const { data: memberships, error: memberError } =
+    await supabaseClient
+      .from('group_members')
+      .select('group_id')
+      .eq('user_id', userId);
+
+  if (memberError || !memberships || memberships.length === 0) {
+    alert('Não foi possível identificar o teu grupo.');
+    return;
+  }
+
+  const groupId = memberships[0].group_id;
+
+  let modal = document.getElementById('regulationModal');
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'regulationModal';
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.75);
+      z-index:10000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:15px;
+    `;
+
+    modal.innerHTML = `
+      <div style="background:white;color:#222;padding:24px;
+      border-radius:14px;width:100%;max-width:650px;
+      max-height:90vh;overflow:auto;">
+
+        <h2>COFRE DA FAMÍLIA BENE — LEGADO FAMILIAR</h2>
+        <h3>Regulamento e Aprovações</h3>
+
+        <div id="regulationContent">
+
+          <p><strong>1. Objectivo:</strong>
+          Construir uma poupança colectiva para apoiar os membros e as suas famílias.</p>
+
+          <p><strong>2. Igualdade:</strong>
+          Todos os membros têm os mesmos direitos e deveres.</p>
+
+          <p><strong>3. Novos membros:</strong>
+          A entrada depende da aprovação unânime dos membros existentes.</p>
+
+          <p><strong>4. Contribuições:</strong>
+          Todas as contribuições devem ser registadas e acompanhadas.</p>
+
+          <p><strong>5. Levantamentos:</strong>
+          Exigem aprovação dos restantes membros elegíveis, no prazo de 24 horas.</p>
+
+          <p><strong>6. Falecimento:</strong>
+          O grupo continua com os restantes membros, respeitando os direitos legais dos herdeiros.</p>
+
+          <p><strong>7. Futuras gerações:</strong>
+          Filhos e netos podem candidatar-se à entrada, mediante aprovação unânime.</p>
+
+          <p><strong>8. Transparência:</strong>
+          Todos os membros têm direito a consultar os registos financeiros relevantes.</p>
+
+          <p><strong>9. Alterações:</strong>
+          As alterações ao regulamento exigem aprovação unânime.</p>
+
+          <p><strong>10. Dissolução:</strong>
+          Depende de decisão unânime, respeitando os direitos patrimoniais e legais.</p>
+
+          <hr>
+
+          <p><em>Esta é uma minuta sujeita à revisão jurídica.</em></p>
+
+        </div>
+
+        <hr>
+
+        <h3>Votação dos membros</h3>
+
+        <div id="regulationVoteStatus">
+          A carregar votações...
+        </div>
+
+        <div id="regulationButtons"></div>
+
+        <button id="regulationClose"
+        style="width:100%;padding:12px;margin-top:15px;">
+          Fechar
+        </button>
+
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector('#regulationClose').onclick =
+      () => modal.remove();
+  }
+
+  modal.style.display = 'flex';
+
+  const status = modal.querySelector('#regulationVoteStatus');
+  const buttons = modal.querySelector('#regulationButtons');
+
+  status.textContent = 'A consultar os votos...';
+  buttons.innerHTML = '';
+
+  const { data: votes, error: votesError } =
+    await supabaseClient
+      .from('regulation_approvals')
+      .select('user_id, decision, created_at')
+      .eq('group_id', groupId)
+      .eq('regulation_version', 1);
+
+  if (votesError) {
+    status.textContent = 'Erro ao consultar votos: ' + votesError.message;
+    return;
+  }
+
+  const myVote = votes.find(vote => vote.user_id === userId);
+
+  const approved = votes.filter(
+    vote => vote.decision === 'approved'
+  ).length;
+
+  const rejected = votes.filter(
+    vote => vote.decision === 'rejected'
+  ).length;
+
+  status.innerHTML = `
+    <p>Versão do regulamento: 1</p>
+    <p>Votos a favor: <strong>${approved}</strong></p>
+    <p>Votos contra: <strong>${rejected}</strong></p>
+    <p>Total de votos: <strong>${votes.length}</strong></p>
+  `;
+
+  if (myVote) {
+    const decisionText =
+      myVote.decision === 'approved' ? 'APROVASTE' : 'REJEITASTE';
+
+    status.innerHTML += `
+      <p style="color:green;font-weight:bold;">
+        Já registaste o teu voto: ${decisionText}.
+      </p>
+    `;
+    return;
+  }
+
+  async function registerVote(decision) {
+    if (!confirm(
+      decision === 'approved'
+        ? 'Confirmas a aprovação do regulamento?'
+        : 'Confirmas a rejeição do regulamento?'
+    )) return;
+
+    buttons.innerHTML = '<p>A guardar o teu voto...</p>';
+
+    const { error } = await supabaseClient
+      .from('regulation_approvals')
+      .insert({
+        group_id: groupId,
+        user_id: userId,
+        regulation_version: 1,
+        decision: decision
+      });
+
+    if (error) {
+      alert('Não foi possível guardar o voto: ' + error.message);
+      buttons.innerHTML = '';
+      return;
+    }
+
+    alert('O teu voto foi registado com sucesso!');
+    await openRegulation();
+  }
+
+  const approveButton = document.createElement('button');
+  approveButton.textContent = 'Aprovar regulamento';
+  approveButton.style.cssText =
+    'width:100%;padding:13px;margin-top:10px;background:#168447;color:white;border:0;border-radius:8px;';
+
+  approveButton.onclick = () => registerVote('approved');
+
+  const rejectButton = document.createElement('button');
+  rejectButton.textContent = 'Rejeitar regulamento';
+  rejectButton.style.cssText =
+    'width:100%;padding:13px;margin-top:10px;background:#b52b2b;color:white;border:0;border-radius:8px;';
+
+  rejectButton.onclick = () => registerVote('rejected');
+
+  buttons.appendChild(approveButton);
+  buttons.appendChild(rejectButton);
+}
+async function openDeposit() {
+  if (!supabaseClient && !initSupabase()) {
+    alert('Não foi possível ligar ao servidor.');
+    return;
+  }
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('A sessão expirou. Entre novamente.');
+    return;
+  }
+
+  const amountInput = prompt('Qual é o valor que pretende depositar em MZN?');
+
+  if (amountInput === null) return;
+
+  const amount = Number(amountInput.replace(',', '.'));
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('Introduza um valor válido.');
+    return;
+  }
+
+  const method = prompt(
+    'Indique o método de pagamento utilizado: M-Pesa, e-Mola, transferência bancária ou outro.'
+  );
+
+  if (!method || !method.trim()) return;
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    'create-deposit',
+    {
+      body: {
+        amount: amount,
+        method: method.trim()
+      }
+    }
+  );
+
+  if (error) {
+    console.error(error);
+    alert('Não foi possível registar o depósito. Tente novamente.');
+    return;
+  }
+
+  if (!data || !data.success) {
+    alert(data?.error || 'Erro ao registar o depósito.');
+    return;
+  }
+
+  alert('Pedido de depósito registado com sucesso! Aguarde a confirmação do pagamento.');
+}
+function togglePassword(id, button) {
+  const input = document.getElementById(id);
+
+  if (input.type === "password") {
+    input.type = "text";
+    button.textContent = "🙈";
+  } else {
+    input.type = "password";
+    button.textContent = "👁️";
+  }
+}
+document.getElementById('registerForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const token = document.getElementById('inviteToken').value.trim();
+  const full_name = document.getElementById('registerName').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const username = document.getElementById('registerUsername').value.trim();
+  const password = document.getElementById('registerPassword').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (password !== confirmPassword) {
+    alert('As palavras-passe não coincidem.');
+    return;
+  }
+
+  if (password.length < 8) {
+    alert('A palavra-passe deve ter pelo menos 8 caracteres.');
+    return;
+  }
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'A criar conta...';
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      'accept-invitation',
+      {
+        body: {
+          token,
+          full_name,
+          email,
+          username,
+          password
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'Não foi possível criar a conta.');
+    }
+
+    alert('Conta criada com sucesso! Já podes entrar no COFRE DA FAMÍLIA BENE.');
+
+    this.reset();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || 'Erro ao criar a conta.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Criar conta';
+  }
+});
+function showRegister() {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.remove('hidden');
+}
+function showLogin() {
+  // Regressar ao ecrã de login, quer venha do painel quer do registo.
+  loginView.classList.remove('hidden');
+  dashboard.classList.add('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('logout').style.display = 'none';
+}
+</script>
+</body></html>
