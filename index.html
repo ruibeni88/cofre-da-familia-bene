@@ -309,7 +309,6 @@ async function loadDeathReports() {
     if (error) throw error;
 
     const reports = Array.isArray(data?.reports) ? data.reports : [];
-    console.log('Comunicações de falecimento:', reports);
 
     if (!list) return reports;
 
@@ -322,7 +321,9 @@ async function loadDeathReports() {
 
     reports.forEach(report => {
       const item = document.createElement('div');
-      item.style.cssText = 'padding:14px;margin:10px 0;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;';
+
+      item.style.cssText =
+        'padding:14px;margin:10px 0;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;';
 
       const title = document.createElement('strong');
       title.textContent = 'Comunicação de falecimento';
@@ -338,10 +339,63 @@ async function loadDeathReports() {
 
       if (report.defense_status === 'pending') {
         const deadline = document.createElement('p');
+
         deadline.style.cssText = 'margin:6px 0;font-size:13px;';
-        deadline.textContent = 'Prazo para contestação: ' +
-          (report.deadline ? new Date(report.deadline).toLocaleString('pt-MZ') : 'em curso');
+        deadline.textContent =
+          'Prazo para contestação: ' +
+          (report.deadline
+            ? new Date(report.deadline).toLocaleString('pt-MZ')
+            : 'em curso');
+
         item.appendChild(deadline);
+      }
+
+      // Botão de contestação para o participante comunicado
+      if (report.canContest === true || report.can_contest === true) {
+        const contestButton = document.createElement('button');
+
+        contestButton.textContent =
+          'ESTOU VIVO — CONTESTAR COMUNICAÇÃO';
+
+        contestButton.style.cssText =
+          'background:#168447;color:white;width:100%;margin-top:12px;';
+
+        contestButton.onclick = async () => {
+          if (!confirm('Confirmas que estás vivo e pretendes contestar esta comunicação?')) {
+            return;
+          }
+
+          contestButton.disabled = true;
+          contestButton.textContent = 'A registar contestação...';
+
+          try {
+            const { data: result, error: contestError } =
+              await supabaseClient.functions.invoke(
+                'contest-death-report',
+                {
+                  body: { report_id: report.id }
+                }
+              );
+
+            if (contestError) throw contestError;
+
+            if (!result?.success) {
+              throw new Error(result?.error || 'Não foi possível contestar.');
+            }
+
+            alert('Contestação registada! A comunicação foi suspensa.');
+            await loadDeathReports();
+
+          } catch (err) {
+            console.error(err);
+            alert('Erro: ' + err.message);
+            contestButton.disabled = false;
+            contestButton.textContent =
+              'ESTOU VIVO — CONTESTAR COMUNICAÇÃO';
+          }
+        };
+
+        item.appendChild(contestButton);
       }
 
       list.appendChild(item);
@@ -351,8 +405,13 @@ async function loadDeathReports() {
 
   } catch (error) {
     console.error('Erro ao consultar comunicações:', error);
-    if (list) list.textContent = 'Não foi possível carregar as comunicações. Tente actualizar.';
-    else alert('Não foi possível consultar as comunicações de falecimento.');
+
+    if (list) {
+      list.textContent =
+        'Não foi possível carregar as comunicações. Tente actualizar.';
+    }
+
+    return [];
   }
 }
 async function openInvitations() {
