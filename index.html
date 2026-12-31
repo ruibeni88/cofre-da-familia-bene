@@ -203,6 +203,97 @@ function initSupabase() {
   supabaseClient = window.supabase.createClient(cfg.url, cfg.publishableKey);
   return true;
 }
+  async function createDeathReport() {
+  if (!supabaseClient && !initSupabase()) return;
+
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    alert('A sessão expirou. Entra novamente.');
+    return;
+  }
+
+  try {
+    const { data: memberships, error: memberError } =
+      await supabaseClient
+        .from('group_members')
+        .select('group_id, user_id, membership_status')
+        .eq('user_id', authData.user.id)
+        .eq('membership_status', 'active');
+
+    if (memberError) throw memberError;
+
+    if (!memberships || memberships.length === 0) {
+      alert('Não encontrámos um grupo activo.');
+      return;
+    }
+
+    const groupId = memberships[0].group_id;
+
+    const { data: members, error: membersError } =
+      await supabaseClient
+        .from('group_members')
+        .select('user_id')
+        .eq('group_id', groupId)
+        .eq('membership_status', 'active');
+
+    if (membersError) throw membersError;
+
+    const others = members.filter(
+      member => member.user_id !== authData.user.id
+    );
+
+    if (others.length === 0) {
+      alert('Não existem outros membros activos para seleccionar.');
+      return;
+    }
+
+    const options = others.map(
+      (member, index) => `${index + 1} — ${member.user_id}`
+    ).join('\n');
+
+    const choice = prompt(
+      'Escolhe o membro a comunicar:\n\n' + options +
+      '\n\nIntroduz o número correspondente:'
+    );
+
+    if (choice === null) return;
+
+    const selected = others[Number(choice) - 1];
+
+    if (!selected) {
+      alert('Selecção inválida.');
+      return;
+    }
+
+    if (!confirm('Confirmas o registo desta comunicação de teste?')) return;
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        'create-death-report',
+        {
+          body: {
+            group_id: groupId,
+            deceased_member_id: selected.user_id
+          }
+        }
+      );
+
+    if (error) throw error;
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || 'Não foi possível registar.');
+    }
+
+    alert('Comunicação registada com sucesso!');
+    await loadDeathReports();
+
+  } catch (error) {
+    console.error(error);
+    alert('Erro: ' + error.message);
+  }
+}
 async function loadDeathReports() {
   if (!supabaseClient && !initSupabase()) return;
 
