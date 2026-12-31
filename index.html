@@ -140,6 +140,11 @@ cursor:pointer;">
 <div class="card" style="margin-top:18px;">
   <h3 class="section-title">Comunicações de falecimento</h3>
   <p class="muted">Consulte as comunicações registadas no seu grupo.</p>
+  <button type="button"
+  onclick="createDeathReport()"
+  style="background:#b52b2b;color:white;margin:10px 0;">
+  Comunicar falecimento
+</button>
   <div id="deathReportsList" class="muted">A carregar comunicações...</div>
   <button type="button" class="secondary" onclick="loadDeathReports()" style="margin-top:12px;">
     Actualizar comunicações
