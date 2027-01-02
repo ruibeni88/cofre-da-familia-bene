@@ -949,11 +949,19 @@ async function openRegulation() {
     approved === activeMembers &&
     rejected === 0;
 
-  status.innerHTML = `
+    status.innerHTML = `
     <p>Versão do regulamento: 1</p>
     <p>Votos a favor: <strong>${approved}</strong></p>
     <p>Votos contra: <strong>${rejected}</strong></p>
-    <p>Total de votos: <strong>${votes.length}</strong></p>
+    <p>Total de votos: <strong>${votes.length}</strong> / ${activeMembers}</p>
+
+    ${
+      unanimousApproval
+        ? '<p style="background:#e6f7ed;color:#168447;padding:12px;border-radius:8px;font-weight:bold;">✓ REGULAMENTO APROVADO POR UNANIMIDADE!</p>'
+        : rejected > 0
+          ? '<p style="color:#b52b2b;font-weight:bold;">Regulamento rejeitado.</p>'
+          : '<p style="color:#805b00;">Aguardando aprovação de todos os membros activos.</p>'
+    }
   `;
 
   if (myVote) {
