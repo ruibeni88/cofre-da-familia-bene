@@ -305,6 +305,11 @@ async function loadDeathReports() {
       'list-death-reports',
       { body: {} }
     );
+    if (error) {
+  console.error("ERRO DETALHADO:", await error.context.json());
+  alert("Erro: " + JSON.stringify(await error.context.json()));
+  return;
+}
 
     if (error) throw error;
 
