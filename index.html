@@ -806,10 +806,12 @@ async function openRegulation() {
     await supabaseClient
       .from('group_members')
       .select('group_id')
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('membership_status', 'active')
+      .limit(1);
 
-  if (memberError || !memberships || memberships.length === 0) {
-    alert('Não foi possível identificar o teu grupo.');
+  if (memberError || !memberships?.length) {
+    alert('Não foi possível identificar o teu grupo activo.');
     return;
   }
 
@@ -837,59 +839,27 @@ async function openRegulation() {
       border-radius:14px;width:100%;max-width:650px;
       max-height:90vh;overflow:auto;">
 
-        <h2>COFRE DA FAMÍLIA BENE — LEGADO FAMILIAR</h2>
+        <h2>COFRE DA FAMÍLIA BENE</h2>
         <h3>Regulamento e Aprovações</h3>
 
-        <div id="regulationContent">
-
-          <p><strong>1. Objectivo:</strong>
-          Construir uma poupança colectiva para apoiar os membros e as suas famílias.</p>
-
-          <p><strong>2. Igualdade:</strong>
-          Todos os membros têm os mesmos direitos e deveres.</p>
-
-          <p><strong>3. Novos membros:</strong>
-          A entrada depende da aprovação unânime dos membros existentes.</p>
-
-          <p><strong>4. Contribuições:</strong>
-          Todas as contribuições devem ser registadas e acompanhadas.</p>
-
-          <p><strong>5. Levantamentos:</strong>
-          Exigem aprovação dos restantes membros elegíveis, no prazo de 24 horas.</p>
-
-          <p><strong>6. Falecimento:</strong>
-          O grupo continua com os restantes membros, respeitando os direitos legais dos herdeiros.</p>
-
-          <p><strong>7. Futuras gerações:</strong>
-          Filhos e netos podem candidatar-se à entrada, mediante aprovação unânime.</p>
-
-          <p><strong>8. Transparência:</strong>
-          Todos os membros têm direito a consultar os registos financeiros relevantes.</p>
-
-          <p><strong>9. Alterações:</strong>
-          As alterações ao regulamento exigem aprovação unânime.</p>
-
-          <p><strong>10. Dissolução:</strong>
-          Depende de decisão unânime, respeitando os direitos patrimoniais e legais.</p>
-
-          <hr>
-
-          <p><em>Esta é uma minuta sujeita à revisão jurídica.</em></p>
-
-        </div>
+        <div id="regulationContent"></div>
 
         <hr>
 
-        <h3>Votação dos membros</h3>
-
         <div id="regulationVoteStatus">
-          A carregar votações...
+          A carregar...
         </div>
 
         <div id="regulationButtons"></div>
 
+        <button id="editRegulation"
+        style="width:100%;padding:12px;margin-top:12px;
+        background:#176b87;color:white;border-radius:8px;">
+          Editar regulamento / Criar nova versão
+        </button>
+
         <button id="regulationClose"
-        style="width:100%;padding:12px;margin-top:15px;">
+        style="width:100%;padding:12px;margin-top:12px;">
           Fechar
         </button>
 
@@ -900,37 +870,64 @@ async function openRegulation() {
 
     modal.querySelector('#regulationClose').onclick =
       () => modal.remove();
+
+    modal.querySelector('#editRegulation').onclick =
+      createRegulationVersion;
   }
 
   modal.style.display = 'flex';
 
+  const content = modal.querySelector('#regulationContent');
   const status = modal.querySelector('#regulationVoteStatus');
   const buttons = modal.querySelector('#regulationButtons');
 
-  status.textContent = 'A consultar os votos...';
+  status.textContent = 'A consultar o regulamento...';
   buttons.innerHTML = '';
+
+  const { data: versions, error: versionError } =
+    await supabaseClient
+      .from('regulation_versions')
+      .select('*')
+      .eq('group_id', groupId)
+      .order('version', { ascending: false });
+
+  if (versionError) {
+    status.textContent = 'Erro: ' + versionError.message;
+    return;
+  }
+
+  if (!versions?.length) {
+    status.textContent = 'Não existe regulamento registado.';
+    return;
+  }
+
+  const activeVersion = versions.find(v => v.status === 'active');
+  const pendingVersion = versions.find(v => v.status === 'pending');
+
+  const displayedVersion = pendingVersion || activeVersion;
+
+  if (!displayedVersion) {
+    status.textContent = 'Não existe uma versão activa ou pendente.';
+    return;
+  }
+
+  content.textContent = displayedVersion.content;
+  content.style.whiteSpace = 'pre-wrap';
+  content.style.lineHeight = '1.7';
+
+  const version = displayedVersion.version;
 
   const { data: votes, error: votesError } =
     await supabaseClient
       .from('regulation_approvals')
-      .select('user_id, decision, created_at')
+      .select('user_id, decision')
       .eq('group_id', groupId)
-      .eq('regulation_version', 1);
+      .eq('regulation_version', version);
 
   if (votesError) {
     status.textContent = 'Erro ao consultar votos: ' + votesError.message;
     return;
   }
-
-    const myVote = votes.find(vote => vote.user_id === userId);
-
-  const approved = votes.filter(
-    vote => vote.decision === 'approved'
-  ).length;
-
-  const rejected = votes.filter(
-    vote => vote.decision === 'rejected'
-  ).length;
 
   const { count: activeMembers, error: countError } =
     await supabaseClient
@@ -944,33 +941,40 @@ async function openRegulation() {
     return;
   }
 
-  const unanimousApproval =
-    activeMembers > 0 &&
-    approved === activeMembers &&
-    rejected === 0;
+  const approved = votes.filter(v => v.decision === 'approved').length;
+  const rejected = votes.filter(v => v.decision === 'rejected').length;
+  const myVote = votes.find(v => v.user_id === userId);
 
-    status.innerHTML = `
-    <p>Versão do regulamento: 1</p>
+  status.innerHTML = `
+    <p>Versão: <strong>${version}</strong></p>
+    <p>Estado: <strong>${displayedVersion.status.toUpperCase()}</strong></p>
     <p>Votos a favor: <strong>${approved}</strong></p>
     <p>Votos contra: <strong>${rejected}</strong></p>
-    <p>Total de votos: <strong>${votes.length}</strong> / ${activeMembers}</p>
-
-    ${
-      unanimousApproval
-        ? '<p style="background:#e6f7ed;color:#168447;padding:12px;border-radius:8px;font-weight:bold;">✓ REGULAMENTO APROVADO POR UNANIMIDADE!</p>'
-        : rejected > 0
-          ? '<p style="color:#b52b2b;font-weight:bold;">Regulamento rejeitado.</p>'
-          : '<p style="color:#805b00;">Aguardando aprovação de todos os membros activos.</p>'
-    }
+    <p>Total: <strong>${votes.length} / ${activeMembers}</strong></p>
   `;
 
-  if (myVote) {
-    const decisionText =
-      myVote.decision === 'approved' ? 'APROVASTE' : 'REJEITASTE';
-
+  if (displayedVersion.status === 'active') {
     status.innerHTML += `
-      <p style="color:green;font-weight:bold;">
-        Já registaste o teu voto: ${decisionText}.
+      <p style="background:#e6f7ed;color:#168447;padding:12px;border-radius:8px;">
+        ✓ ESTA É A VERSÃO ACTIVA DO REGULAMENTO.
+      </p>
+    `;
+    return;
+  }
+
+  if (displayedVersion.status === 'rejected') {
+    status.innerHTML += `
+      <p style="color:#b52b2b;font-weight:bold;">
+        Esta versão foi rejeitada.
+      </p>
+    `;
+    return;
+  }
+
+  if (myVote) {
+    status.innerHTML += `
+      <p style="color:#168447;font-weight:bold;">
+        Já registaste o teu voto: ${myVote.decision === 'approved' ? 'APROVASTE' : 'REJEITASTE'}.
       </p>
     `;
     return;
@@ -979,47 +983,83 @@ async function openRegulation() {
   async function registerVote(decision) {
     if (!confirm(
       decision === 'approved'
-        ? 'Confirmas a aprovação do regulamento?'
-        : 'Confirmas a rejeição do regulamento?'
+        ? 'Confirmas a aprovação desta versão?'
+        : 'Confirmas a rejeição desta versão?'
     )) return;
 
-    buttons.innerHTML = '<p>A guardar o teu voto...</p>';
+    buttons.innerHTML = '<p>A guardar o voto...</p>';
 
     const { error } = await supabaseClient
       .from('regulation_approvals')
       .insert({
         group_id: groupId,
         user_id: userId,
-        regulation_version: 1,
-        decision: decision
+        regulation_version: version,
+        decision
       });
 
     if (error) {
-      alert('Não foi possível guardar o voto: ' + error.message);
-      buttons.innerHTML = '';
+      alert('Erro ao guardar o voto: ' + error.message);
+      await openRegulation();
       return;
     }
 
-    alert('O teu voto foi registado com sucesso!');
+    alert('Voto registado com sucesso!');
     await openRegulation();
   }
 
-  const approveButton = document.createElement('button');
-  approveButton.textContent = 'Aprovar regulamento';
-  approveButton.style.cssText =
-    'width:100%;padding:13px;margin-top:10px;background:#168447;color:white;border:0;border-radius:8px;';
+  const approve = document.createElement('button');
+  approve.textContent = 'Aprovar regulamento';
+  approve.style.cssText =
+    'width:100%;padding:13px;margin-top:10px;background:#168447;color:white;border-radius:8px;';
+  approve.onclick = () => registerVote('approved');
 
-  approveButton.onclick = () => registerVote('approved');
+  const reject = document.createElement('button');
+  reject.textContent = 'Rejeitar regulamento';
+  reject.style.cssText =
+    'width:100%;padding:13px;margin-top:10px;background:#b52b2b;color:white;border-radius:8px;';
+  reject.onclick = () => registerVote('rejected');
 
-  const rejectButton = document.createElement('button');
-  rejectButton.textContent = 'Rejeitar regulamento';
-  rejectButton.style.cssText =
-    'width:100%;padding:13px;margin-top:10px;background:#b52b2b;color:white;border:0;border-radius:8px;';
+  buttons.append(approve, reject);
 
-  rejectButton.onclick = () => registerVote('rejected');
+  async function createRegulationVersion() {
+    const currentVersion = Math.max(...versions.map(v => v.version));
+    const nextVersion = currentVersion + 1;
 
-  buttons.appendChild(approveButton);
-  buttons.appendChild(rejectButton);
+    const currentContent = activeVersion?.content || displayedVersion.content;
+
+    const newContent = prompt(
+      'Edita o texto completo do regulamento para criar a versão ' + nextVersion + ':',
+      currentContent
+    );
+
+    if (newContent === null) return;
+
+    if (!newContent.trim()) {
+      alert('O regulamento não pode ficar vazio.');
+      return;
+    }
+
+    if (!confirm('Criar a versão ' + nextVersion + '? Todos os membros terão de votar novamente.')) return;
+
+    const { error } = await supabaseClient
+      .from('regulation_versions')
+      .insert({
+        group_id: groupId,
+        version: nextVersion,
+        content: newContent.trim(),
+        status: 'pending',
+        created_by: userId
+      });
+
+    if (error) {
+      alert('Erro ao criar nova versão: ' + error.message);
+      return;
+    }
+
+    alert('Nova versão criada! Aguarda a aprovação unânime dos membros activos.');
+    await openRegulation();
+  }
 }
 async function openDeposit() {
   if (!supabaseClient && !initSupabase()) {
