@@ -544,6 +544,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) throw error;
     showDashboard(data.user);
+    await loadParticipantsCount(data.user.id);
     loadDeathReports();
   } catch (error) {
     showMessage(error.message || 'Não foi possível iniciar sessão. Confirme o e-mail e a palavra-passe.', true);
