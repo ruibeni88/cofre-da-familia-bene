@@ -373,7 +373,7 @@ async function loadDeathReports() {
               await supabaseClient.functions.invoke(
                 'contest-death-report',
                 {
-                  body: { report_id: report.id }
+                  body: { report_id: report.report_id }
                 }
               );
 
