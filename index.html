@@ -382,11 +382,20 @@ async function loadDeathReports() {
                 }
               );
 
-            if (contestError) throw contestError;
+            if (contestError) {
+  let detalhes = contestError.message;
 
-            if (!result?.success) {
-              throw new Error(result?.error || 'Não foi possível contestar.');
-            }
+  try {
+    const resposta = await contestError.context.json();
+    detalhes = resposta.error || JSON.stringify(resposta);
+  } catch (_) {}
+
+  throw new Error('Erro da função: ' + detalhes);
+}
+
+if (!result?.success) {
+  throw new Error(result?.error || 'Não foi possível contestar.');
+}
 
             alert('Contestação registada! A comunicação foi suspensa.');
             await loadDeathReports();
