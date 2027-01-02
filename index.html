@@ -230,6 +230,9 @@ function initSupabase() {
         .limit(1);
 
     if (memberError) throw memberError;
+    console.log('UTILIZADOR:', userId);
+console.log('MEMBROS ENCONTRADOS:', memberships);
+console.log('ERRO:', memberError);
 
     if (!memberships || memberships.length === 0) {
       counter.textContent = '0 / 7';
