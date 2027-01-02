@@ -922,7 +922,7 @@ async function openRegulation() {
     return;
   }
 
-  const myVote = votes.find(vote => vote.user_id === userId);
+    const myVote = votes.find(vote => vote.user_id === userId);
 
   const approved = votes.filter(
     vote => vote.decision === 'approved'
@@ -931,6 +931,23 @@ async function openRegulation() {
   const rejected = votes.filter(
     vote => vote.decision === 'rejected'
   ).length;
+
+  const { count: activeMembers, error: countError } =
+    await supabaseClient
+      .from('group_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('group_id', groupId)
+      .eq('membership_status', 'active');
+
+  if (countError) {
+    status.textContent = 'Erro ao contar membros activos.';
+    return;
+  }
+
+  const unanimousApproval =
+    activeMembers > 0 &&
+    approved === activeMembers &&
+    rejected === 0;
 
   status.innerHTML = `
     <p>Versão do regulamento: 1</p>
