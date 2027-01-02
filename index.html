@@ -101,10 +101,24 @@ cursor:pointer;">
 </button>
     </div>
     <div class="grid">
-      <div class="card"><div class="label">Saldo disponível</div><div class="value">0,00 MT</div><div class="sub">Saldo demonstrativo — ainda não ligado à base de dados</div></div>
-      <div class="card"><div class="label">Pedidos pendentes</div><div class="value">0</div><div class="sub">Pedidos que aguardam decisão</div></div>
-      <div class="card"><div class="label">Participantes</div><div class="value">1 / 7</div><div class="sub">Registos de demonstração</div></div>
-    </div>
+  <div class="card">
+    <div class="label">Saldo disponível</div>
+    <div class="value">0,00 MT</div>
+    <div class="sub">Saldo demonstrativo — ainda não ligado à base de dados</div>
+  </div>
+
+  <div class="card">
+    <div class="label">Pedidos pendentes</div>
+    <div class="value">0</div>
+    <div class="sub">Pedidos que aguardam decisão</div>
+  </div>
+
+  <div class="card">
+    <div class="label">Participantes</div>
+    <div class="value" id="participantsCount">0 / 7</div>
+    <div class="sub">Membros activos</div>
+  </div>
+</div>
     <div class="actions">
   <button class="action" onclick="openDeposit()">
   <span class="ico">＋</span>
