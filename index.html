@@ -217,6 +217,42 @@ function initSupabase() {
   supabaseClient = window.supabase.createClient(cfg.url, cfg.publishableKey);
   return true;
 }
+  async function loadParticipantsCount(userId) {
+  const counter = document.getElementById('participantsCount');
+
+  try {
+    const { data: memberships, error: memberError } =
+      await supabaseClient
+        .from('group_members')
+        .select('group_id')
+        .eq('user_id', userId)
+        .eq('membership_status', 'active')
+        .limit(1);
+
+    if (memberError) throw memberError;
+
+    if (!memberships || memberships.length === 0) {
+      counter.textContent = '0 / 7';
+      return;
+    }
+
+    const groupId = memberships[0].group_id;
+
+    const { count, error } = await supabaseClient
+      .from('group_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('group_id', groupId)
+      .eq('membership_status', 'active');
+
+    if (error) throw error;
+
+    counter.textContent = `${count ?? 0} / 7`;
+
+  } catch (error) {
+    console.error('Erro ao contar participantes:', error);
+    counter.textContent = 'Erro';
+  }
+}
   async function createDeathReport() {
   if (!supabaseClient && !initSupabase()) return;
 
